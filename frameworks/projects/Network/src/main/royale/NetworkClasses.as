@@ -51,6 +51,7 @@ package
         import org.apache.royale.net.remoting.messages.RoyaleClient; RoyaleClient;
 	
 		import org.apache.royale.net.remoting.amf.AMFBinaryData; AMFBinaryData;
+		import org.apache.royale.net.remoting.amf.ActionMessageCodec; ActionMessageCodec;
         
         // import org.apache.royale.reflection.registerClassAlias;
         // //RpcClassAliasInitializer

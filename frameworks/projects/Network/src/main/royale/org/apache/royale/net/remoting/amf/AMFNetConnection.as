@@ -34,7 +34,6 @@ import flash.net.ObjectEncoding;
 import org.apache.royale.net.Responder;
 import org.apache.royale.net.remoting.messages.ActionMessage;
 import org.apache.royale.net.remoting.messages.MessageBody;
-import org.apache.royale.net.remoting.messages.MessageHeader;
 
 /**
  *  Send data via AMF to a server.
@@ -54,11 +53,6 @@ public class AMFNetConnection
     //--------------------------------------------------------------------------
     
     
-	private static const UNKNOWN_CONTENT_LENGTH:int = 1;
-	private static const AMF0_BOOLEAN:int = 1;
-	private static const NULL_STRING:String = "null";
-	private static const AMF0_AMF3:int = 17;
-
     /**
      *  Constructor
      *
@@ -334,7 +328,7 @@ public class AMFNetConnection
             messageBody.data = args;
             actionMessage.bodies = [ messageBody ];
             var binaryData:AMFBinaryData = new AMFBinaryData();
-            writeMessage(binaryData, actionMessage);
+            ActionMessageCodec.writeMessage(binaryData, actionMessage);
             xhr.send(new Uint8Array(binaryData.data));
         }
         else if (readyState === 4)
@@ -351,7 +345,7 @@ public class AMFNetConnection
                     var deserializer:AMFBinaryData = new AMFBinaryData(xhr.response);
                     try
                     {
-                        message = readMessage(deserializer) as ActionMessage;
+                        message = ActionMessageCodec.readMessage(deserializer);
                     }
                     catch (e:Error)
                     {
@@ -389,109 +383,6 @@ public class AMFNetConnection
             }
             if (requestQueue.length) _processQueue();
         }
-    }
-
-    COMPILE::JS
-    private function writeMessage(writer:AMFBinaryData, message:ActionMessage):void
-    {
-        try {
-            writer.writeShort(message.version);
-	        var l:uint = message.headers.length;
-            writer.writeShort(l);
-            var i:uint;
-            for (i=0; i<l; i++) {
-                this.writeHeader(writer, message.headers[i]);
-            }
-            l = message.bodies.length;
-            writer.writeShort(l);
-            for (i=0; i<l; i++) {
-                this.writeBody(writer, message.bodies[i]);
-            }
-        } catch (e:Error) {
-            console.log(e);
-        }
-    }
-
-    COMPILE::JS
-    private function writeHeader(writer:AMFBinaryData, header:MessageHeader):void
-    {
-        writer.writeUTF(header.name);
-        writer.writeBoolean(header.mustUnderstand);
-        writer.writeInt(UNKNOWN_CONTENT_LENGTH);
-        //writer.writeObject(header.data);
-        trace('not sending header data:', header.data);
-        writer.writeByte(AMF0_BOOLEAN);
-        writer.writeBoolean(true);
-    }
-
-    COMPILE::JS
-    private function writeBody(writer:AMFBinaryData, body:MessageBody):void
-    {
-        if (body.targetURI == null) {
-            writer.writeUTF(NULL_STRING);
-        } else {
-            writer.writeUTF(body.targetURI);
-        }
-        if (body.responseURI == null) {
-            writer.writeUTF(NULL_STRING);
-        } else {
-            writer.writeUTF(body.responseURI);
-        }
-        writer.writeInt(UNKNOWN_CONTENT_LENGTH);
- 
-        writer.writeByte(AMF0_AMF3);
-        writer.writeObject(body.data);
-
-    }
-
-    COMPILE::JS
-    private function readMessage(reader:AMFBinaryData):ActionMessage
-    {
-        var message:ActionMessage = new ActionMessage();
-        message.version = reader.readUnsignedShort();
-        reader.objectEncoding = message.version;
-        var headerCount:uint = reader.readUnsignedShort();
-        for (var i:uint = 0; i < headerCount; i++) {
-            message.headers.push(this.readHeader(reader));
-        }
-        var bodyCount:uint = reader.readUnsignedShort();
-        for (i = 0; i < bodyCount; i++) {
-            message.bodies.push(this.readBody(reader));
-        }
-        return message;
-    }
-
-    COMPILE::JS
-    private function readHeader(reader:AMFBinaryData):MessageHeader
-    {
-        var header:MessageHeader = new MessageHeader();
-        header.name = reader.readUTF();
-        header.mustUnderstand = reader.readBoolean();
-        //reader.pos += 4; //length
-        //reader.reset();
-		var len:uint = reader.readUnsignedInt();
-		//trace('readHeader len',len);
-        var type:uint = reader.readUnsignedByte();
-        if (type != 2) { //amf0 string
-            throw "Only string header data supported.";
-        }
-        header.data = reader.readUTF();
-        //trace('readHeader data:',header.data);
-        return header;
-    }
-
-    COMPILE::JS
-    private function readBody(reader:AMFBinaryData):MessageBody
-    {
-        var body:MessageBody = new MessageBody();
-        body.targetURI = reader.readUTF();
-        body.responseURI = reader.readUTF();
-        //reader.pos += 4; //length
-        var len:uint = reader.readUnsignedInt();
-        //trace('readBody len',len);
-       //reader.reset();
-        body.data = reader.readObject();
-        return body;
     }
 }
 
