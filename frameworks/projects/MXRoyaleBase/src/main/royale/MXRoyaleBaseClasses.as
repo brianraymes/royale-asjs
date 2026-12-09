@@ -184,6 +184,8 @@ internal class MXRoyaleBaseClasses
 	import mx.messaging.channels.HTTPChannel; HTTPChannel;
 	import mx.messaging.channels.SecureHTTPChannel; SecureHTTPChannel;
 	import mx.messaging.channels.SecureAMFChannel; SecureAMFChannel;
+	import mx.messaging.channels.WebSocketAMFChannel; WebSocketAMFChannel;
+	import mx.messaging.channels.SecureWebSocketAMFChannel; SecureWebSocketAMFChannel;
 	import mx.messaging.errors.MessageSerializationError; MessageSerializationError;
 	import mx.messaging.messages.AcknowledgeMessage; AcknowledgeMessage;
 	import mx.messaging.messages.AsyncMessage; AsyncMessage;

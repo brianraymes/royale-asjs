@@ -49,6 +49,7 @@
 
 	<!-- messaging -->
 	<component id="AMFChannel" 							class="mx.messaging.channels.AMFChannel" />
+	<component id="WebSocketAMFChannel" 					class="mx.messaging.channels.WebSocketAMFChannel" />
 	<component id="ChannelSet" 							class="mx.messaging.ChannelSet" />
 	<component id="Consumer" 							class="mx.messaging.Consumer" />
 	<component id="Producer" 							class="mx.messaging.Producer" />
